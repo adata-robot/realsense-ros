@@ -1,0 +1,27 @@
+# multi_cam_config_sync.yaml
+cameras:
+  - name: 'master_cam'
+    namespace: ''
+    serial_no: "213622251746" 
+    resolution:
+      width: 640
+      height: 480
+      fps: 30
+    # This camera will send the trigger pulse
+    # depth_module.inter_cam_sync_mode: 1
+    #pointcloud.enable: true
+    align_depth.enable: true
+    enable_motion: false
+
+  - name: 'slave_cam'
+    namespace: ''
+    serial_no: "213622252894"
+    resolution:
+      width: 640
+      height: 480
+      fps: 30
+    # This camera will wait for the trigger pulse
+    # depth_module.inter_cam_sync_mode: 2
+    #pointcloud.enable: true
+    align_depth.enable: true
+    enable_motion: false
