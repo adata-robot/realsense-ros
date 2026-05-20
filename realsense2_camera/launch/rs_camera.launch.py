@@ -1,10 +1,8 @@
 # rs_multi_camera_from_yaml_launch.py
-import os
 import yaml
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 import launch_ros.actions
 
 def launch_nodes_from_yaml(context, *args, **kwargs):
@@ -55,14 +53,16 @@ def launch_nodes_from_yaml(context, *args, **kwargs):
     return nodes_to_launch
 
 def generate_launch_description():
-    # Define the launch argument for the config file path
-    default_config_file = os.path.join(
-        get_package_share_directory('realsense2_camera'), # Change 'realsense2_camera' to your package name
-        'config',
-        'example_2cam.yaml'
-    )
+    # Default camera config from service/config
+    config_root = LaunchConfiguration('config_root')
+    default_config_file = PathJoinSubstitution([config_root, 'camera', 'rs_camera.yaml'])
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'config_root',
+            default_value='/home/harvey/ros2_amr100/service/config/AMR100',
+            description='External config root path'
+        ),
         DeclareLaunchArgument(
             'config_file',
             default_value=default_config_file,
