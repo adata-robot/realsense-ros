@@ -33,14 +33,19 @@ def launch_nodes_from_yaml(context, *args, **kwargs):
         # Handle resolution parameters
         if 'resolution' in camera_info:
             res = camera_info['resolution']
-            profile_str = f"{res['width']},{res['height']},{res['fps']}"
-            params['depth_module.depth_profile'] = profile_str
-            params['rgb_camera.color_profile'] = profile_str
+            params['rgb_camera.color_profile'] = \
+                f"{res['width']},{res['height']},{res['fps']}"
 
-        # Add any other parameters from the YAML to the dictionary
-        # This allows you to set any parameter like 'pointcloud.enable' directly in the YAML
+        # add depth resolution
+        depth_res = camera_info.get('depth_resolution', camera_info.get('resolution'))
+        if depth_res:
+            params['depth_module.depth_profile'] = \
+                f"{depth_res['width']},{depth_res['height']},{depth_res['fps']}"
+
+        # Add any other parameters from the YAML
         for key, value in camera_info.items():
-            if key not in ['name', 'namespace', 'serial_no', 'resolution']:
+            if key not in ['name', 'namespace', 'serial_no',
+                           'resolution', 'depth_resolution']:
                 params[key] = value
 
         # Create the ROS Node for this camera
