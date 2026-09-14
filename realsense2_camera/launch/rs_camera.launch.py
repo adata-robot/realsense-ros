@@ -42,7 +42,15 @@ def launch_nodes_from_yaml(context, *args, **kwargs):
             params['depth_module.depth_profile'] = \
                 f"{depth_res['width']},{depth_res['height']},{depth_res['fps']}"
 
-        # Add any other parameters from the YAML
+        # Any other key is passed straight through as a node parameter.
+        # NOTE on aarch64 librealsense builds the NEON pointcloud, named
+        # "Pointcloud (NEON)", and realsense2_camera derives filter parameter
+        # names from the filter's own name. Its parameters are therefore
+        # pointcloud__neon_.* and NOT pointcloud.* -- a config using
+        # pointcloud.enable is silently ignored: the parameter is never
+        # declared, no /depth/color/points appears, and nothing is logged.
+        # On x86 the same parameters are pointcloud.*.
+        # See docker/realsense/HANDBOOK-ros2-multicam.md.
         for key, value in camera_info.items():
             if key not in ['name', 'namespace', 'serial_no',
                            'resolution', 'depth_resolution']:
